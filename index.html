@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para Pau</title>
+<style>
+  :root { --gold:#c9b27c; --cream:#f6f0e0; --pink:#e8bdb8; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 1rem 1rem 3rem;
+    font-family: -apple-system, system-ui, sans-serif; color: var(--cream);
+    background: linear-gradient(160deg, #0b2418 0%, #102d1f 55%, #2a1a2b 100%) fixed;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  .hero {
+    text-align: center; padding: 2rem 1.4rem; border-radius: 28px;
+    border: 1px solid rgba(201,178,124,.45);
+    background: linear-gradient(160deg, #164029, #1a2a22 60%, #2d1c2c);
+  }
+  .tag { letter-spacing: .35em; color: var(--gold); font-size: .85rem; }
+  h1 { font-family: Georgia, serif; font-weight: 400; font-size: 1.9rem; line-height: 1.25; margin: 1rem 0; }
+  h1 span { color: var(--pink); }
+  .hero p { line-height: 1.8; font-size: 1rem; }
+  .line { width: 40%; height: 1px; margin: 1.5rem auto; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .sub { letter-spacing: .12em; color: var(--gold); font-size: .9rem; margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: .6rem; margin-top: 1.5rem; }
+  .day {
+    aspect-ratio: 3/4; border-radius: 16px; padding: 0; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem;
+    border: 1px solid rgba(201,178,124,.35); color: #b9b29a;
+    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+    font-family: Georgia, serif;
+  }
+  .day b { font-size: 1.6rem; font-weight: 400; }
+  .day small { font-family: -apple-system, system-ui, sans-serif; font-size: .55rem; letter-spacing: .12em; }
+  .day.open { color: var(--cream); border-color: var(--gold); background: linear-gradient(180deg, rgba(201,178,124,.3), rgba(201,178,124,.08)); }
+  .day.today { box-shadow: 0 0 14px rgba(232,189,184,.6); }
+  .modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 1.2rem; background: rgba(0,0,0,.7); }
+  .modal.show { display: flex; }
+  .card { max-width: 440px; width: 100%; text-align: center; padding: 2rem 1.5rem; border-radius: 24px; border: 1px solid var(--gold); background: linear-gradient(160deg, #164029, #2d1c2c); }
+  .card h2 { font-family: Georgia, serif; font-weight: 400; margin: 0 0 .8rem; color: var(--pink); }
+  .card p { line-height: 1.8; margin: 0 0 1.4rem; }
+  .card button { padding: .7rem 1.6rem; border-radius: 999px; border: 1px solid var(--gold); background: none; color: var(--gold); font-size: 1rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="tag">TE AMO ♡</div>
+    <h1>Para estas fiestas tan especiales, para la persona más especial, mi querida <span>Pau:</span></h1>
+    <p>Amor, Navidad es mi época favorita. Me encanta todo lo bonito que trae esta época, y qué suerte la mía poder compartirla contigo. Te preparé estas sorpresitas para acompañarte cada día hasta Navidad.</p>
+    <div class="line"></div>
+    <p class="sub">Detallitos con mucho amor para ti</p>
+  </section>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="card">
+    <h2 id="mt"></h2>
+    <p id="mx"></p>
+    <button onclick="document.getElementById('modal').classList.remove('show')">Cerrar</button>
+  </div>
+</div>
+
+<script>
+// ✏️ EDIT THESE: one surprise per day (1 to 24). Change title and text as you like.
+const sorpresas = [
+  {t:"Día 1", x:"Hoy empieza nuestra cuenta regresiva. Te amo."},
+  {t:"Día 2", x:"Una razón por la que me encantas: tu risa."},
+  {t:"Día 3", x:"Cupón: una noche de película y chocolate caliente."},
+  {t:"Día 4", x:"Mi recuerdo favorito contigo: escribe aquí el tuyo."},
+  {t:"Día 5", x:"Cupón: un masaje de 15 minutos."},
+  {t:"Día 6", x:"Una canción para ti: pon aquí el título."},
+  {t:"Día 7", x:"Eres mi paz."},
+  {t:"Día 8", x:"Cupón: yo cocino la cena."},
+  {t:"Día 9", x:"Escribe aquí un mensajito bonito."},
+  {t:"Día 10", x:"Escribe aquí tu sorpresa."},
+  {t:"Día 11", x:"Escribe aquí tu sorpresa."},
+  {t:"Día 12", x:"Escribe aquí tu sorpresa."},
+  {t:"Día 13", x:"Escribe aquí tu sorpresa."},
+  {t:"Día 14", x:"Escribe aquí tu sorpresa."},
+  {t:"Día 15", x:"Escribe aquí tu sorpresa."},
+  {t:"Día 16", x:"Escribe aquí tu sorpresa."},
+  {t:"Día 17", x:"Escribe aquí tu sorpresa."},
+  {t:"Día 18", x:"Escribe aquí tu sorpresa."},
+  {t:"Día 19", x:"Escribe aquí tu sorpresa."},
+  {t:"Día 20", x:"Escribe aquí tu sorpresa."},
+  {t:"Día 21", x:"Escribe aquí tu sorpresa."},
+  {t:"Día 22", x:"Escribe aquí tu sorpresa."},
+  {t:"Día 23", x:"Escribe aquí tu sorpresa."},
+  {t:"Día 24", x:"Feliz Navidad, mi amor. Eres uno de mis regalos más bonitos."}
+];
+
+// Add ?test=1 to the address to unlock every day while you preview.
+const now = new Date();
+const testing = location.search.includes("test=1");
+let hoy = 0;
+if (now.getMonth() === 11) hoy = now.getDate();
+else if (now.getFullYear() > 2026 || now.getMonth() < 11 && now.getFullYear() > 2026) hoy = 99;
+if (testing) hoy = 99;
+
+const grid = document.getElementById("grid");
+sorpresas.forEach((s, i) => {
+  const n = i + 1, abierto = n <= hoy;
+  const b = document.createElement("button");
+  b.className = "day" + (abierto ? " open" : "") + (n === hoy ? " today" : "");
+  b.innerHTML = `<b>${String(n).padStart(2, "0")}</b><span>${abierto ? "✨" : "✧"}</span><small>${abierto ? "ABRIR" : "PRONTO"}</small>`;
+  b.onclick = () => {
+    if (!abierto) return;
+    document.getElementById("mt").textContent = s.t;
+    document.getElementById("mx").textContent = s.x;
+    document.getElementById("modal").classList.add("show");
+  };
+  grid.appendChild(b);
+});
+</script>
+</body>
+</html>
